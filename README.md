@@ -7,6 +7,12 @@ The dialog appears when:
 - the **last main window is closed** (close button, Alt+F4)
 - Thunderbird is **quit** from the menu or with **Ctrl+Q**
 
+The dialog has these buttons:
+
+- **Quit**: closes Thunderbird
+- **Cancel**: keeps Thunderbird open
+- **Send to Tray** (Windows only): hides the main window to the notification area, where a click on the tray icon brings it back. Thunderbird has no tray icon on Linux or macOS, so this button isn't shown there.
+
 It is not shown for restarts (for example after an add-on update), or when closing one of several main windows.
 
 ## Installation
@@ -20,7 +26,7 @@ It is not shown for restarts (for example after an add-on update), or when closi
 Under **Add-on Options** you can:
 
 - turn the prompt on or off for closing the window and for quitting separately
-- choose which button Enter triggers (**Quit** or **Cancel**)
+- choose which button Enter triggers (**Quit**, **Cancel**, or on Windows **Send to Tray**)
 
 ## Permissions
 

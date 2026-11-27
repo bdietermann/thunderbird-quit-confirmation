@@ -15,7 +15,7 @@
             "properties": {
               "confirmOnQuit": { "type": "boolean" },
               "confirmOnWindowClose": { "type": "boolean" },
-              "defaultButton": { "type": "string", "enum": ["quit", "cancel"] }
+              "defaultButton": { "type": "string", "enum": ["quit", "cancel", "tray"] }
             }
           }
         ]

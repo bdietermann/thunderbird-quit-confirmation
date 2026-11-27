@@ -11,9 +11,20 @@ for (const el of document.querySelectorAll("[data-i18n]")) {
 }
 
 async function load() {
+  // The tray button only exists on Windows.
+  const { os } = await browser.runtime.getPlatformInfo();
+  const trayOption = document.getElementById("trayOption");
+  if (os === "win") {
+    trayOption.hidden = false;
+  } else {
+    trayOption.remove();
+  }
   const settings = normalizeSettings(
     await browser.storage.local.get(Object.keys(DEFAULT_SETTINGS))
   );
+  if (settings.defaultButton === "tray" && os !== "win") {
+    settings.defaultButton = DEFAULT_SETTINGS.defaultButton;
+  }
   for (const id of checkboxIds) {
     document.getElementById(id).checked = settings[id];
   }

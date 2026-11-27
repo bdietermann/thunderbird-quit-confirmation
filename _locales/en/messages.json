@@ -4,11 +4,13 @@
   "dialogTitle": { "message": "Quit Thunderbird?" },
   "dialogMessage": { "message": "Do you really want to quit Thunderbird?" },
   "dialogQuitButton": { "message": "Quit" },
+  "dialogTrayButton": { "message": "Send to Tray" },
   "optionsTitle": { "message": "Quit Confirmation Settings" },
   "optionConfirmOnWindowClose": { "message": "Ask when the last main window is closed (close button, Alt+F4)" },
   "optionConfirmOnQuit": { "message": "Ask when quitting via the menu or Ctrl+Q" },
   "optionDefaultButton": { "message": "Button selected by Enter" },
   "optionDefaultButtonQuit": { "message": "Quit" },
   "optionDefaultButtonCancel": { "message": "Cancel" },
+  "optionDefaultButtonTray": { "message": "Send to Tray" },
   "optionsSaved": { "message": "Saved" }
 }

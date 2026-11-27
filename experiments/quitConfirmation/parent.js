@@ -1,4 +1,4 @@
-/* global ChromeUtils, Ci */
+/* global ChromeUtils, Cc, Ci */
 "use strict";
 
 const { ExtensionCommon } = ChromeUtils.importESModule(
@@ -39,17 +39,62 @@ function countMainWindows() {
   return count;
 }
 
-/** Shows the dialog; returns true when the user wants to quit. */
-function confirmQuit(parentWin) {
+function isWindows() {
+  return Services.appinfo.OS === "WINNT";
+}
+
+function hideToTray(win) {
+  // Same call Thunderbird uses for its own "minimize to tray" option; a click on
+  // the tray icon restores all hidden windows.
+  Cc["@mozilla.org/messenger/osintegration;1"]
+    .getService(Ci.nsIMessengerWindowsIntegration)
+    .hideWindow(win.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow));
+}
+
+/**
+ * Hides all main windows to the tray (Windows only; the button isn't offered
+ * elsewhere). Deferred so it doesn't run while a close event or quit request
+ * is still being handled.
+ */
+function sendToTray() {
+  const windows = [...Services.wm.getEnumerator(MAIN_WINDOW_TYPE)].filter(w => !w.closed);
+  if (!windows.length) {
+    return;
+  }
+  windows[0].setTimeout(() => {
+    for (const win of windows) {
+      if (win.closed) {
+        continue;
+      }
+      try {
+        hideToTray(win);
+      } catch (err) {
+        // Don't leave the user with nothing happening.
+        console.error("[tb-quit-confirmation] Hiding to tray failed, minimizing instead.", err);
+        win.minimize();
+      }
+    }
+  }, 0);
+}
+
+/** Shows the dialog; returns "quit", "cancel" or "tray". */
+function askUser(parentWin) {
   if (Date.now() - confirmedAt < CONFIRMATION_GRACE_MS) {
-    return true;
+    return "quit";
   }
   const ps = Services.prompt;
+  // Thunderbird only has a tray icon on Windows; elsewhere there is no third button.
+  const offerTray = isWindows();
   let flags =
     ps.BUTTON_POS_0 * ps.BUTTON_TITLE_IS_STRING +
     ps.BUTTON_POS_1 * ps.BUTTON_TITLE_CANCEL;
+  if (offerTray) {
+    flags += ps.BUTTON_POS_2 * ps.BUTTON_TITLE_IS_STRING;
+  }
   if (settings.defaultButton === "cancel") {
     flags += ps.BUTTON_POS_1_DEFAULT;
+  } else if (settings.defaultButton === "tray" && offerTray) {
+    flags += ps.BUTTON_POS_2_DEFAULT;
   }
   // Closing the dialog (Esc, X) also returns 1 = cancel.
   const button = ps.confirmEx(
@@ -59,15 +104,24 @@ function confirmQuit(parentWin) {
     flags,
     localize("dialogQuitButton"),
     null,
-    null,
+    offerTray ? localize("dialogTrayButton") : null,
     null,
     { value: false }
   );
   if (button === 0) {
     confirmedAt = Date.now();
-    return true;
+    return "quit";
   }
-  return false;
+  return button === 2 && offerTray ? "tray" : "cancel";
+}
+
+/** Asks and acts on the answer; returns true when quitting may proceed. */
+function confirmQuit(parentWin) {
+  const answer = askUser(parentWin);
+  if (answer === "tray") {
+    sendToTray();
+  }
+  return answer === "quit";
 }
 
 const quitObserver = {

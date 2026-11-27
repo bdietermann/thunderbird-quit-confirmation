@@ -6,9 +6,11 @@ const DEFAULT_SETTINGS = Object.freeze({
   confirmOnQuit: true,
   // Closing the last main window (X button, Alt+F4).
   confirmOnWindowClose: true,
-  // Which button Enter triggers: "quit" or "cancel".
+  // Which button Enter triggers: "quit", "cancel" or "tray".
   defaultButton: "quit"
 });
+
+const DEFAULT_BUTTONS = Object.freeze(["quit", "cancel", "tray"]);
 
 function normalizeSettings(raw) {
   const value = raw && typeof raw === "object" ? raw : {};
@@ -17,6 +19,8 @@ function normalizeSettings(raw) {
   return {
     confirmOnQuit: bool("confirmOnQuit"),
     confirmOnWindowClose: bool("confirmOnWindowClose"),
-    defaultButton: value.defaultButton === "cancel" ? "cancel" : DEFAULT_SETTINGS.defaultButton
+    defaultButton: DEFAULT_BUTTONS.includes(value.defaultButton)
+      ? value.defaultButton
+      : DEFAULT_SETTINGS.defaultButton
   };
 }

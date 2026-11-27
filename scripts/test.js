@@ -24,6 +24,7 @@ assert.deepStrictEqual(
   { confirmOnQuit: false, confirmOnWindowClose: true, defaultButton: "cancel" }
 );
 assert.strictEqual(normalize({ defaultButton: "bogus" }).defaultButton, "quit");
+assert.strictEqual(normalize({ defaultButton: "tray" }).defaultButton, "tray");
 
 // --- manifest & locales ---------------------------------------------------
 const manifest = JSON.parse(read("manifest.json"));
@@ -39,26 +40,33 @@ for (const [, key] of html.matchAll(/data-i18n="([^"]+)"/g)) {
 }
 
 // --- experiments/quitConfirmation/parent.js ------------------------------
-function loadExperiment({ promptAnswer = 0, mainWindows = 1 } = {}) {
+function loadExperiment({ promptAnswer = 0, mainWindows = 1, os = "WINNT", trayFails = false } = {}) {
   const observers = new Map();
   let windowListener = null;
   const prompts = [];
   const wins = [];
+  const hidden = [];
+  const minimized = [];
 
   const makeWindow = () => {
     const listeners = new Map();
-    return {
+    const win = {
       closed: false,
       addEventListener: (type, fn) => listeners.set(type, fn),
       removeEventListener: type => listeners.delete(type),
+      setTimeout: fn => fn(),
+      minimize: () => minimized.push(win),
+      docShell: { treeOwner: { QueryInterface: () => ({ win }) } },
       listeners
     };
+    return win;
   };
   for (let i = 0; i < mainWindows; i++) {
     wins.push(makeWindow());
   }
 
   const Services = {
+    appinfo: { OS: os },
     obs: {
       addObserver: (obs, topic) => observers.set(topic, obs),
       removeObserver: (_obs, topic) => observers.delete(topic)
@@ -70,9 +78,11 @@ function loadExperiment({ promptAnswer = 0, mainWindows = 1 } = {}) {
     prompt: {
       BUTTON_POS_0: 1,
       BUTTON_POS_1: 256,
+      BUTTON_POS_2: 65536,
       BUTTON_TITLE_IS_STRING: 127,
       BUTTON_TITLE_CANCEL: 2,
       BUTTON_POS_1_DEFAULT: 1 << 24,
+      BUTTON_POS_2_DEFAULT: 1 << 25,
       confirmEx: (...args) => {
         prompts.push(args);
         return promptAnswer;
@@ -96,8 +106,21 @@ function loadExperiment({ promptAnswer = 0, mainWindows = 1 } = {}) {
           ? { ExtensionSupport }
           : { Services }
   };
-  const Ci = { nsISupportsPRBool: {} };
-  const ctx = vm.createContext({ ChromeUtils, Ci, Services, Date });
+  const Ci = { nsISupportsPRBool: {}, nsIMessengerWindowsIntegration: {}, nsIBaseWindow: {} };
+  const Cc = {
+    "@mozilla.org/messenger/osintegration;1": {
+      getService: () => ({
+        hideWindow: baseWindow => {
+          if (trayFails) {
+            throw new Error("no tray");
+          }
+          hidden.push(baseWindow.win);
+        }
+      })
+    }
+  };
+  const console = { error: () => {} };
+  const ctx = vm.createContext({ ChromeUtils, Cc, Ci, Services, Date, console });
   vm.runInContext(read("experiments/quitConfirmation/parent.js"), ctx);
   const api = new ctx.quitConfirmation();
   api.extension = { localizeMessage: key => en[key].message };
@@ -116,7 +139,10 @@ function loadExperiment({ promptAnswer = 0, mainWindows = 1 } = {}) {
     });
     return !prevented; // true = window closes
   };
-  return { api, ctx, prompts, wins, observers, requestQuit, closeWindow, getWindowListener: () => windowListener };
+  return {
+    api, ctx, prompts, wins, observers, hidden, minimized,
+    requestQuit, closeWindow, getWindowListener: () => windowListener
+  };
 }
 
 (async () => {
@@ -128,6 +154,40 @@ function loadExperiment({ promptAnswer = 0, mainWindows = 1 } = {}) {
     assert.strictEqual(t.prompts.length, 2);
     assert.strictEqual(t.prompts[0][1], "Quit Thunderbird?");
     assert.strictEqual(t.prompts[0][4], "Quit");
+    assert.strictEqual(t.prompts[0][6], "Send to Tray");
+    assert.strictEqual(t.hidden.length, 0);
+  }
+
+  // Tray button on Windows: close/quit is stopped and all main windows are hidden.
+  {
+    const t = loadExperiment({ promptAnswer: 2, mainWindows: 1 });
+    assert.strictEqual(t.closeWindow(), false);
+    assert.deepStrictEqual(t.hidden, [t.wins[0]]);
+    const q = loadExperiment({ promptAnswer: 2, mainWindows: 2 });
+    assert.strictEqual(q.requestQuit(), false);
+    assert.deepStrictEqual(q.hidden, q.wins);
+    // Choosing the tray must not start the "already confirmed" grace period.
+    assert.strictEqual(q.requestQuit(), false);
+    assert.strictEqual(q.prompts.length, 2);
+  }
+
+  // Linux/macOS: no third button, and a "tray" default doesn't select anything odd.
+  for (const os of ["Linux", "Darwin"]) {
+    const t = loadExperiment({ promptAnswer: 1, os });
+    await t.api.getAPI().quitConfirmation.configure({ defaultButton: "tray" });
+    assert.strictEqual(t.closeWindow(), false);
+    const [, , , flags, , , button2] = t.prompts[0];
+    assert.strictEqual(button2, null);
+    assert.strictEqual(flags & (255 * 65536), 0, "button 2 must not be set");
+    assert.strictEqual(flags & (1 << 25), 0, "button 2 must not be default");
+    assert.strictEqual(t.minimized.length + t.hidden.length, 0);
+  }
+
+  // If the tray call fails on Windows, the window is minimized instead.
+  {
+    const f = loadExperiment({ promptAnswer: 2, trayFails: true });
+    assert.strictEqual(f.closeWindow(), false);
+    assert.deepStrictEqual(f.minimized, [f.wins[0]]);
   }
 
   // User confirms: allowed, and a follow-up quit request right after close isn't asked twice.
@@ -166,6 +226,10 @@ function loadExperiment({ promptAnswer = 0, mainWindows = 1 } = {}) {
     await api.configure({ confirmOnQuit: true, defaultButton: "cancel" });
     t.requestQuit();
     assert.ok(t.prompts[0][3] & (1 << 24), "cancel should be the default button");
+
+    await api.configure({ defaultButton: "tray" });
+    t.requestQuit();
+    assert.ok(t.prompts[1][3] & (1 << 25), "tray should be the default button");
   }
 
   // Shutdown (disable/uninstall) removes observer and listeners.

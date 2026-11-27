@@ -4,11 +4,13 @@
   "dialogTitle": { "message": "Thunderbird beenden?" },
   "dialogMessage": { "message": "Möchten Sie Thunderbird wirklich beenden?" },
   "dialogQuitButton": { "message": "Beenden" },
+  "dialogTrayButton": { "message": "In den Infobereich" },
   "optionsTitle": { "message": "Einstellungen: Beenden bestätigen" },
   "optionConfirmOnWindowClose": { "message": "Nachfragen, wenn das letzte Hauptfenster geschlossen wird (Schließen-Knopf, Alt+F4)" },
   "optionConfirmOnQuit": { "message": "Nachfragen beim Beenden über das Menü oder Strg+Q" },
   "optionDefaultButton": { "message": "Mit Enter ausgewählte Schaltfläche" },
   "optionDefaultButtonQuit": { "message": "Beenden" },
   "optionDefaultButtonCancel": { "message": "Abbrechen" },
+  "optionDefaultButtonTray": { "message": "In den Infobereich" },
   "optionsSaved": { "message": "Gespeichert" }
 }
