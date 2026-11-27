@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Close "X" -->
+  <rect x="2" y="2" width="34" height="34" rx="7" fill="#d32f2f"/>
+  <path d="M11 11 27 27M27 11 11 27" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Question mark badge -->
+  <circle cx="33.5" cy="33.5" r="11.5" fill="#1373d9" stroke="#fff" stroke-width="2.5"/>
+  <path d="M29.5 30a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.3v.8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="33.5" cy="40.5" r="1.8" fill="#fff"/>
+</svg>

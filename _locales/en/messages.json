@@ -1,0 +1,14 @@
+{
+  "extensionName": { "message": "Quit Confirmation" },
+  "extensionDescription": { "message": "Asks for confirmation before Thunderbird is closed, to prevent quitting by accident." },
+  "dialogTitle": { "message": "Quit Thunderbird?" },
+  "dialogMessage": { "message": "Do you really want to quit Thunderbird?" },
+  "dialogQuitButton": { "message": "Quit" },
+  "optionsTitle": { "message": "Quit Confirmation Settings" },
+  "optionConfirmOnWindowClose": { "message": "Ask when the last main window is closed (close button, Alt+F4)" },
+  "optionConfirmOnQuit": { "message": "Ask when quitting via the menu or Ctrl+Q" },
+  "optionDefaultButton": { "message": "Button selected by Enter" },
+  "optionDefaultButtonQuit": { "message": "Quit" },
+  "optionDefaultButtonCancel": { "message": "Cancel" },
+  "optionsSaved": { "message": "Saved" }
+}

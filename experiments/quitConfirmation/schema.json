@@ -1,0 +1,25 @@
+[
+  {
+    "namespace": "quitConfirmation",
+    "description": "Asks for confirmation before Thunderbird quits or its last main window is closed.",
+    "functions": [
+      {
+        "name": "configure",
+        "type": "function",
+        "async": true,
+        "description": "Apply the user's settings.",
+        "parameters": [
+          {
+            "name": "settings",
+            "type": "object",
+            "properties": {
+              "confirmOnQuit": { "type": "boolean" },
+              "confirmOnWindowClose": { "type": "boolean" },
+              "defaultButton": { "type": "string", "enum": ["quit", "cancel"] }
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+body {
+  font: message-box;
+  padding: 12px 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+label.select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status {
+  min-height: 1.2em;
+  color: #2e7d32;
+}

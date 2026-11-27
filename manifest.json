@@ -1,0 +1,38 @@
+{
+  "manifest_version": 2,
+  "name": "__MSG_extensionName__",
+  "author": "Brian Dietermann",
+  "version": "0.1.0",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tb-quit-confirmation@tb-addons",
+      "strict_min_version": "128.0",
+      "strict_max_version": "180.*"
+    }
+  },
+  "background": {
+    "scripts": ["shared/settings.js", "background.js"]
+  },
+  "permissions": ["storage"],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": false
+  },
+  "experiment_apis": {
+    "quitConfirmation": {
+      "schema": "experiments/quitConfirmation/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["quitConfirmation"]],
+        "events": ["startup"],
+        "script": "experiments/quitConfirmation/parent.js"
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/addon.svg",
+    "96": "icons/addon.svg"
+  }
+}

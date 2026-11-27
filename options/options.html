@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title data-i18n="optionsTitle">Quit Confirmation Settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <form id="settings-form">
+      <label class="checkbox">
+        <input id="confirmOnWindowClose" type="checkbox">
+        <span data-i18n="optionConfirmOnWindowClose"></span>
+      </label>
+      <label class="checkbox">
+        <input id="confirmOnQuit" type="checkbox">
+        <span data-i18n="optionConfirmOnQuit"></span>
+      </label>
+      <label class="select">
+        <span data-i18n="optionDefaultButton"></span>
+        <select id="defaultButton">
+          <option value="quit" data-i18n="optionDefaultButtonQuit"></option>
+          <option value="cancel" data-i18n="optionDefaultButtonCancel"></option>
+        </select>
+      </label>
+      <span id="status" class="status" aria-live="polite"></span>
+    </form>
+
+    <script src="../shared/settings.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
