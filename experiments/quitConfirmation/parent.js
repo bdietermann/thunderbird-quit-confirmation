@@ -148,6 +148,12 @@ function attachToWindow(win) {
     return;
   }
   const onClose = event => {
+    // In-document elements fire "close" too (e.g. the <dialog> used by the new
+    // calendar event dialog). As a capturing listener we see those as well, so
+    // only react when the window itself is being closed.
+    if (event.target !== win) {
+      return;
+    }
     if (!settings.confirmOnWindowClose || countMainWindows() > 1) {
       return;
     }

@@ -131,9 +131,10 @@ function loadExperiment({ promptAnswer = 0, mainWindows = 1, os = "WINNT", trayF
     observers.get("quit-application-requested").observe(subject, "quit-application-requested", data);
     return !subject.data; // true = quit proceeds
   };
-  const closeWindow = (win = wins[0]) => {
+  const closeWindow = (win = wins[0], target = win) => {
     let prevented = false;
     win.listeners.get("close")({
+      target,
       preventDefault: () => (prevented = true),
       stopImmediatePropagation: () => {}
     });
@@ -204,6 +205,14 @@ function loadExperiment({ promptAnswer = 0, mainWindows = 1, os = "WINNT", trayF
     assert.strictEqual(t.requestQuit("restart"), true);
     const subject = { data: true, QueryInterface: () => subject };
     t.observers.get("quit-application-requested").observe(subject, "quit-application-requested", null);
+    assert.strictEqual(t.prompts.length, 0);
+  }
+
+  // A "close" event from an element inside the window (e.g. the calendar event
+  // <dialog>) reaches the capturing listener but must not prompt.
+  {
+    const t = loadExperiment({ promptAnswer: 1 });
+    assert.strictEqual(t.closeWindow(t.wins[0], { localName: "dialog" }), true);
     assert.strictEqual(t.prompts.length, 0);
   }
 
