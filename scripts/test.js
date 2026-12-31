@@ -28,6 +28,7 @@ assert.strictEqual(normalize({ defaultButton: "tray" }).defaultButton, "tray");
 
 // --- manifest & locales ---------------------------------------------------
 const manifest = JSON.parse(read("manifest.json"));
+assert.match(manifest.version, /^\d+\.\d+$/, "version must be major.minor, e.g. 0.2");
 const en = JSON.parse(read("_locales/en/messages.json"));
 const de = JSON.parse(read("_locales/de/messages.json"));
 assert.deepStrictEqual(Object.keys(de).sort(), Object.keys(en).sort(), "locale keys differ");
@@ -37,6 +38,30 @@ for (const file of manifest.background.scripts) {
 const html = read("options/options.html");
 for (const [, key] of html.matchAll(/data-i18n="([^"]+)"/g)) {
   assert.ok(en[key], `missing locale key ${key}`);
+}
+
+// --- scripts/build.js -----------------------------------------------------
+const os = require("os");
+const buildLib = require("./build.js");
+assert.ok(manifest.browser_specific_settings.gecko.update_url.startsWith("https://github.com/"), "updates from GitHub releases");
+{
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tb-quit-build-"));
+  try {
+    const { xpiPath, updatesPath } = buildLib.build({ outDir });
+    const xpi = fs.readFileSync(xpiPath);
+    const updates = JSON.parse(fs.readFileSync(updatesPath, "utf8"));
+    const entry = updates.addons[manifest.browser_specific_settings.gecko.id].updates[0];
+    assert.strictEqual(entry.version, manifest.version);
+    assert.strictEqual(
+      entry.update_link,
+      new URL("tb-quit-confirmation.xpi", manifest.browser_specific_settings.gecko.update_url).href,
+      "XPI sits next to updates.json"
+    );
+    assert.strictEqual(entry.update_hash, `sha256:${require("crypto").createHash("sha256").update(xpi).digest("hex")}`);
+    assert.strictEqual(entry.applications.gecko.strict_min_version, manifest.browser_specific_settings.gecko.strict_min_version);
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
 }
 
 // --- experiments/quitConfirmation/parent.js ------------------------------

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,9 +23,20 @@ jobs:
           chmod +x ./scripts/build-xpi.sh
           ./scripts/build-xpi.sh
 
+      - name: Check tag matches manifest version
+        run: |
+          version="$(node -p 'require("./manifest.json").version')"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match manifest version ${version}" >&2
+            exit 1
+          fi
+
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.xpi
-          draft: true
+          files: |
+            dist/*.xpi
+            dist/updates.json
+          draft: false
+          make_latest: true
           generate_release_notes: true
