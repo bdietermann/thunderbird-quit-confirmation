@@ -19,13 +19,13 @@ It is not shown when closing one of several main windows.
 
 ## Installation
 
-1. Build the XPI (see below) or download it from the GitHub releases.
+1. Download [`thunderbird-quit-confirmation.xpi`](https://github.com/bdietermann/thunderbird-quit-confirmation/releases/latest/download/thunderbird-quit-confirmation.xpi) from the latest release, or build it yourself (see below). In Firefox, right-click the link and choose **Save Link As...**: a normal click makes Firefox try to install the add-on into Firefox itself.
 1. In Thunderbird, open **Tools → Add-ons and Themes → Extensions**.
 1. Click the gear icon, choose **Install Add-on From File...** and select the `.xpi`.
 
 ## Updates
 
-Automatic updates: Thunderbird checks for updates about once a day and installs a newer version if available.
+The add-on updates itself: Thunderbird checks about once a day and installs a newer version when one is available.
 
 ## Options
 
