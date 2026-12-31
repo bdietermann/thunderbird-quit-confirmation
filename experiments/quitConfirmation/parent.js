@@ -11,7 +11,7 @@ const Services =
   globalThis.Services ||
   ChromeUtils.importESModule("resource://gre/modules/Services.sys.mjs").Services;
 
-const LISTENER_ID = "tb-quit-confirmation";
+const LISTENER_ID = "thunderbird-quit-confirmation";
 const MAIN_WINDOW_TYPE = "mail:3pane";
 const MAIN_WINDOW_URL = "chrome://messenger/content/messenger.xhtml";
 const QUIT_REQUESTED_TOPIC = "quit-application-requested";
@@ -70,7 +70,7 @@ function sendToTray() {
         hideToTray(win);
       } catch (err) {
         // Don't leave the user with nothing happening.
-        console.error("[tb-quit-confirmation] Hiding to tray failed, minimizing instead.", err);
+        console.error("[thunderbird-quit-confirmation] Hiding to tray failed, minimizing instead.", err);
         win.minimize();
       }
     }

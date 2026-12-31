@@ -22,7 +22,7 @@ const PACKAGED = [
   "shared",
   "README.md"
 ];
-const XPI_NAME = "tb-quit-confirmation";
+const XPI_NAME = "thunderbird-quit-confirmation";
 
 function geckoSettings(manifest) {
   return manifest.browser_specific_settings.gecko;

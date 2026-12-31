@@ -45,7 +45,7 @@ const os = require("os");
 const buildLib = require("./build.js");
 assert.ok(manifest.browser_specific_settings.gecko.update_url.startsWith("https://github.com/"), "updates from GitHub releases");
 {
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tb-quit-build-"));
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "thunderbird-quit-build-"));
   try {
     const { xpiPath, updatesPath } = buildLib.build({ outDir });
     const xpi = fs.readFileSync(xpiPath);
@@ -54,7 +54,7 @@ assert.ok(manifest.browser_specific_settings.gecko.update_url.startsWith("https:
     assert.strictEqual(entry.version, manifest.version);
     assert.strictEqual(
       entry.update_link,
-      new URL("tb-quit-confirmation.xpi", manifest.browser_specific_settings.gecko.update_url).href,
+      new URL("thunderbird-quit-confirmation.xpi", manifest.browser_specific_settings.gecko.update_url).href,
       "XPI sits next to updates.json"
     );
     assert.strictEqual(entry.update_hash, `sha256:${require("crypto").createHash("sha256").update(xpi).digest("hex")}`);

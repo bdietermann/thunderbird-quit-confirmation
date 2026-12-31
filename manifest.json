@@ -7,7 +7,7 @@
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
-      "id": "tb-quit-confirmation@bdietermann",
+      "id": "thunderbird-quit-confirmation@bdietermann",
       "strict_min_version": "128.0",
       "strict_max_version": "180.*",
       "update_url": "https://github.com/bdietermann/thunderbird-quit-confirmation/releases/latest/download/updates.json"
