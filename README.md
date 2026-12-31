@@ -2,6 +2,8 @@
 
 A Thunderbird add-on that asks **"Do you really want to quit Thunderbird?"** before Thunderbird closes, so you don't quit it by accident.
 
+![Dialog box](screenshots/dialog-box.png)
+
 The dialog appears when:
 
 - the **last main window is closed** (close button, Alt+F4)
@@ -51,7 +53,7 @@ Key files:
 Commands:
 
 - `node scripts/test.js`: offline tests (the experiment runs against mocked Gecko globals)
-- `node scripts/build.js` (or `scripts/build-xpi.sh`): builds `dist/tb-quit-confirmation.xpi` and `dist/updates.json`
+- `node scripts/build.js` (or `scripts/build-xpi.sh`): builds `dist/thunderbird-quit-confirmation.xpi` and `dist/updates.json`
 
 To try it without packaging: **Tools → Developer Tools → Debug Add-ons → Load Temporary Add-on...** and select `manifest.json`.
 
