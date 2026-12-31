@@ -1,4 +1,4 @@
-# TB Quit Confirmation
+# Thunderbird Quit Confirmation
 
 A Thunderbird add-on that asks **"Do you really want to quit Thunderbird?"** before Thunderbird closes, so you don't quit it by accident.
 
@@ -13,14 +13,17 @@ The dialog has these buttons:
 - **Cancel**: keeps Thunderbird open
 - **Send to Tray** (Windows only): hides the main window to the notification area, where a click on the tray icon brings it back. Thunderbird has no tray icon on Linux or macOS, so this button isn't shown there.
 
-It is not shown for restarts (for example after an add-on update), or when closing one of several main windows.
+It is not shown when closing one of several main windows.
 
 ## Installation
 
 1. Build the XPI (see below) or download it from the GitHub releases.
 1. In Thunderbird, open **Tools → Add-ons and Themes → Extensions**.
 1. Click the gear icon, choose **Install Add-on From File...** and select the `.xpi`.
-1. Updates are installed automatically by Thunderbird.
+
+## Updates
+
+Automatic updates: Thunderbird checks for updates about once a day and installs a newer version if available.
 
 ## Options
 
@@ -54,7 +57,8 @@ To try it without packaging: **Tools → Developer Tools → Debug Add-ons → L
 
 Releases: bump `version` in `manifest.json`, then push a matching `v*` tag (two parts, `major.minor`, e.g. `0.2` and tag `v0.2`). The GitHub workflow runs the tests, builds the XPI and `updates.json`, and publishes the release right away. The build fails if the tag and the manifest version differ.
 
-Automatic updates: Thunderbird checks the manifest's `update_url` (`releases/latest/download/updates.json`) about once a day and installs a newer version from there. The build writes `dist/updates.json` next to the XPI: it names the built version, links to the XPI **in the same folder** as `updates.json` and includes its SHA-256 hash. The workflow marks each release as latest, so a pushed tag reaches users without further steps. Installations made before `update_url` was added (0.1) must be updated by hand once.
+Automatic updates: Thunderbird checks the manifest's `update_url` (`releases/latest/download/updates.json`) about once a day and installs a newer version from there.
+The build writes `dist/updates.json` next to the XPI: it names the built version, links to the XPI **in the same folder** as `updates.json` and includes its SHA-256 hash. The workflow marks each release as latest, so a pushed tag reaches users without further steps.
 
 ## License
 
